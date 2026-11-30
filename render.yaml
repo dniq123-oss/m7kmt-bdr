@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: browser-render
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEY
+        generateValue: true
+      - key: PORT
+        value: 8000
+      - key: MAX_CONCURRENCY
+        value: 4
