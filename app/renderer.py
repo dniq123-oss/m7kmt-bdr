@@ -1,6 +1,5 @@
 import asyncio
 from playwright.async_api import async_playwright, Browser, Playwright
-from playwright.devices import devices
 
 
 class Renderer:
@@ -28,8 +27,9 @@ class Renderer:
             await self._pw.stop()
 
     async def _new_context(self, req):
-        if req.device and req.device in devices:
-            ctx_opts = dict(devices[req.device])
+        # نسحب الـ device من كائن الـ Playwright مباشرة بدل الاستيراد
+        if req.device and self._pw and req.device in self._pw.devices:
+            ctx_opts = dict(self._pw.devices[req.device])
         else:
             ctx_opts = {
                 "viewport": {"width": req.width, "height": req.height},
