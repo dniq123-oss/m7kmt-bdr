@@ -1,5 +1,7 @@
 import asyncio
-from playwright.async_api import async_playwright, Browser, Playwright, devices
+from playwright.async_api import async_playwright, Browser, Playwright
+from playwright.devices import devices
+
 
 class Renderer:
     def __init__(self, max_concurrency: int = 4):
@@ -16,7 +18,6 @@ class Renderer:
                 "--disable-dev-shm-usage",
                 "--disable-gpu",
                 "--disable-blink-features=AutomationControlled",
-                "--disable-features=IsolateOrigins,site-per-process",
             ],
         )
 
@@ -28,7 +29,7 @@ class Renderer:
 
     async def _new_context(self, req):
         if req.device and req.device in devices:
-            ctx_opts = {**devices[req.device]}
+            ctx_opts = dict(devices[req.device])
         else:
             ctx_opts = {
                 "viewport": {"width": req.width, "height": req.height},
@@ -52,51 +53,38 @@ class Renderer:
 
         if req.block_resources:
             blocked = set(req.block_resources)
+
             async def route_handler(route, request):
                 if request.resource_type in blocked:
                     await route.abort()
                 else:
                     await route.continue_()
+
             await ctx.route("**/*", route_handler)
 
         return ctx
 
     async def _prepare(self, page, req):
-        await page.goto(str(req.url),
-                        wait_until=req.wait_until,
-                        timeout=req.timeout_ms)
+        await page.goto(
+            str(req.url),
+            wait_until=req.wait_until,
+            timeout=req.timeout_ms,
+        )
 
         if req.wait_for_selector:
-            await page.wait_for_selector(req.wait_for_selector,
-                                         timeout=req.timeout_ms)
+            await page.wait_for_selector(
+                req.wait_for_selector,
+                timeout=req.timeout_ms,
+            )
 
         if req.hide_scrollbars:
             await page.add_style_tag(
                 content="::-webkit-scrollbar{display:none}"
                         "html{scrollbar-width:none}"
-                        "body{-ms-overflow-style:none}"
             )
 
         if req.inject_css:
             await page.add_style_tag(content=req.inject_css)
-
-        if req.scroll_to_bottom:
-            await page.evaluate("""
-                async () => {
-                    await new Promise((resolve) => {
-                        let total = 0;
-                        const dist = 300;
-                        const timer = setInterval(() => {
-                            window.scrollBy(0, dist);
-                            total += dist;
-                            if (total >= document.body.scrollHeight) {
-                                clearInterval(timer);
-                                resolve();
-                            }
-                        }, 60);
-                    });
-                }
-            """)
 
         if req.execute_js:
             await page.evaluate(req.execute_js)
