@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browser Render — Control Panel</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <h1>Browser Render</h1>
+  <div class="status" id="status">جاهز</div>
+</header>
+
+<main class="layout">
+
+  <!-- ================= LEFT: CONTROLS ================= -->
+  <aside class="controls">
+
+    <section>
+      <label>الرابط</label>
+      <input type="url" id="url" placeholder="https://example.com" value="https://example.com" autofocus>
+    </section>
+
+    <section>
+      <label>الصيغة</label>
+      <div class="row">
+        <select id="format">
+          <option value="png">PNG</option>
+          <option value="jpeg">JPEG</option>
+          <option value="webp">WebP</option>
+          <option value="pdf">PDF</option>
+        </select>
+        <input type="number" id="quality" placeholder="quality" min="0" max="100" value="90">
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div>
+        <label>العرض</label>
+        <input type="number" id="width" value="1280" min="320" max="3840">
+      </div>
+      <div>
+        <label>الارتفاع</label>
+        <input type="number" id="height" value="800" min="240" max="2160">
+      </div>
+    </section>
+
+    <section>
+      <label>الجهاز (preset)</label>
+      <select id="device">
+        <option value="">— بدون —</option>
+        <option value="iPhone 13 Pro">iPhone 13 Pro</option>
+        <option value="iPhone 12 Pro">iPhone 12 Pro</option>
+        <option value="iPhone SE">iPhone SE</option>
+        <option value="Pixel 5">Pixel 5</option>
+        <option value="Pixel 7">Pixel 7</option>
+        <option value="Galaxy S9+">Galaxy S9+</option>
+        <option value="iPad Pro 11">iPad Pro 11</option>
+        <option value="Desktop Chrome HiDPI">Desktop HiDPI</option>
+      </select>
+    </section>
+
+    <section class="grid2">
+      <div>
+        <label>locale</label>
+        <input type="text" id="locale" value="en-US">
+      </div>
+      <div>
+        <label>timezone</label>
+        <input type="text" id="timezone" value="UTC">
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div>
+        <label>wait_until</label>
+        <select id="wait_until">
+          <option value="networkidle">networkidle</option>
+          <option value="load">load</option>
+          <option value="domcontentloaded">domcontentloaded</option>
+          <option value="commit">commit</option>
+        </select>
+      </div>
+      <div>
+        <label>delay (ms)</label>
+        <input type="number" id="delay_ms" value="0" min="0" max="30000">
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div>
+        <label>timeout (ms)</label>
+        <input type="number" id="timeout_ms" value="30000" min="1000" max="120000">
+      </div>
+      <div>
+        <label>wait selector</label>
+        <input type="text" id="wait_for_selector" placeholder=".loaded">
+      </div>
+    </section>
+
+    <section>
+      <label>حجب الموارد</label>
+      <div class="checks">
+        <label><input type="checkbox" class="block" value="image"> images</label>
+        <label><input type="checkbox" class="block" value="media"> media</label>
+        <label><input type="checkbox" class="block" value="font"> fonts</label>
+        <label><input type="checkbox" class="block" value="stylesheet"> css</label>
+        <label><input type="checkbox" class="block" value="script"> js</label>
+        <label><input type="checkbox" class="block" value="xhr"> xhr</label>
+      </div>
+    </section>
+
+    <section>
+      <label>خيارات</label>
+      <div class="checks">
+        <label><input type="checkbox" id="full_page"> full page</label>
+        <label><input type="checkbox" id="dark_mode"> dark mode</label>
+        <label><input type="checkbox" id="hide_scrollbars" checked> hide scrollbars</label>
+        <label><input type="checkbox" id="scroll_to_bottom"> scroll to bottom</label>
+        <label><input type="checkbox" id="print_background" checked> pdf: bg</label>
+        <label><input type="checkbox" id="landscape"> pdf: landscape</label>
+      </div>
+    </section>
+
+    <section>
+      <label>CSS مخصص</label>
+      <textarea id="inject_css" rows="3" placeholder=".ad { display: none; }"></textarea>
+    </section>
+
+    <section>
+      <label>JS مخصص</label>
+      <textarea id="execute_js" rows="3" placeholder="document.title = 'x';"></textarea>
+    </section>
+
+    <section>
+      <label>API Key</label>
+      <input type="password" id="api_key" placeholder="إن كانت الخدمة محمية">
+    </section>
+
+    <button id="render_btn" class="primary">Render</button>
+
+  </aside>
+
+  <!-- ================= RIGHT: PREVIEW ================= -->
+  <section class="preview">
+    <div class="preview-header">
+      <span id="info">لا يوجد إخراج بعد</span>
+      <div>
+        <a id="download" class="btn disabled" download>تنزيل</a>
+        <button id="copy_curl" class="btn">curl</button>
+      </div>
+    </div>
+    <div class="preview-body" id="preview_body">
+      <div class="empty">اضغط Render لتوليد المعاينة</div>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
